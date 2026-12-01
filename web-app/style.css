@@ -632,6 +632,14 @@ html, body {
   font-weight: 700;
 }
 
+.soil-threshold-grid {
+  row-gap: 6px;
+}
+
+.soil-threshold-grid label {
+  display: block;
+}
+
 .settings-form-grid input {
   width: 100%;
   min-width: 0;

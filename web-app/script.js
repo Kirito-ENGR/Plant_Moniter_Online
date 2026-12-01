@@ -557,7 +557,7 @@ document.addEventListener("DOMContentLoaded", () => {
         soil_timer_enabled: false,
         soil_start_time: "06:30",
         soil_end_time: "07:00",
-        control_config_version: 4,
+        control_config_version: 5,
         timer_enabled: false,
         start_time: "06:30",
         end_time: "07:00"
@@ -572,13 +572,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (currentConfigVersion < 2 && Number(existing.humi_threshold) === 60) {
           next.humi_threshold = 45;
         }
-        if (currentConfigVersion < 4 &&
-            Number(existing.soil_start_below_pct) === 50 &&
-            Number(existing.soil_stop_above_pct) === 80) {
+        if (currentConfigVersion < 5 &&
+            Number(existing.soil_start_below_pct) === 30 &&
+            Number(existing.soil_stop_above_pct) === 45) {
           next.soil_start_below_pct = 50;
           next.soil_stop_above_pct = 80;
         }
-        next.control_config_version = 4;
+        next.control_config_version = 5;
         return next;
       }, { applyLocally: false });
 

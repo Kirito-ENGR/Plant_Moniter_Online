@@ -346,13 +346,11 @@
         <div class="alarm-badge settings-modal-badge">%</div>
         <h2 id="soil-modal-title">Cài đặt máy bơm tưới</h2>
       </div>
-      <div class="settings-form-grid">
-        <label>Ngưỡng bật khi đất khô (%)
-          <input type="number" id="soil-start-below" min="0" max="99" step="1" />
-        </label>
-        <label>Ngưỡng tắt khi đất đủ ẩm (%)
-          <input type="number" id="soil-stop-above" min="1" max="100" step="1" />
-        </label>
+      <div class="settings-form-grid soil-threshold-grid">
+        <label for="soil-start-below">Ngưỡng bật khi đất khô (%)</label>
+        <label for="soil-stop-above">Ngưỡng tắt khi đất đủ ẩm (%)</label>
+        <input type="number" id="soil-start-below" min="0" max="99" step="1" />
+        <input type="number" id="soil-stop-above" min="1" max="100" step="1" />
       </div>
 
       <div class="toggle-row">
