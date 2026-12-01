@@ -573,8 +573,8 @@ document.addEventListener("DOMContentLoaded", () => {
           next.humi_threshold = 45;
         }
         if (currentConfigVersion < 4 &&
-            Number(existing.soil_start_below_pct) === 30 &&
-            Number(existing.soil_stop_above_pct) === 45) {
+            Number(existing.soil_start_below_pct) === 50 &&
+            Number(existing.soil_stop_above_pct) === 80) {
           next.soil_start_below_pct = 50;
           next.soil_stop_above_pct = 80;
         }
