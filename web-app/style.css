@@ -632,11 +632,11 @@ html, body {
   font-weight: 700;
 }
 
-.soil-threshold-grid {
+.threshold-grid {
   row-gap: 6px;
 }
 
-.soil-threshold-grid label {
+.threshold-grid label {
   display: block;
 }
 
