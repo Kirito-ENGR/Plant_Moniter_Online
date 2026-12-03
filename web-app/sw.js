@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nong-trai-pwa-v12';
+const CACHE_NAME = 'nong-trai-pwa-v14';
 
 // Danh sách các file tĩnh cần pre-cache
 const ASSETS_TO_CACHE = [

@@ -62,6 +62,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const humiEl = document.getElementById("humi-value");
   const soilEl = document.getElementById("soil-value");
 
+  const defaultSensorValues = {
+    temperature: 26,
+    humidity: 60,
+    soil_moisture_pct: 55
+  };
+  const sensorCacheKey = "plant-monitor-last-sensor-values";
+  const lastKnownSensorValues = {
+    ...defaultSensorValues,
+    ...loadStoredSensorValues()
+  };
+
   const modeButtons = document.querySelectorAll('.ctrl-btn[data-pump-mode="climate"][data-mode]');
   const soilModeButtons = document.querySelectorAll('.ctrl-btn[data-pump-mode="soil"][data-mode]');
   const btnTimerOpen = document.getElementById("btn-timer");
@@ -95,6 +106,57 @@ document.addEventListener("DOMContentLoaded", () => {
   const soilEndTimeInput = document.getElementById("soil-end-time");
 
   const pad2 = (n) => String(n).padStart(2, "0");
+
+  function isValidSensorValue(value) {
+    return value !== null &&
+      value !== undefined &&
+      !(typeof value === "string" && value.trim() === "") &&
+      (typeof value === "number" || typeof value === "string") &&
+      Number.isFinite(Number(value));
+  }
+
+  function loadStoredSensorValues() {
+    try {
+      const stored = JSON.parse(window.localStorage.getItem(sensorCacheKey) || "null");
+      if (!stored || typeof stored !== "object" || Array.isArray(stored)) return {};
+
+      return Object.fromEntries(
+        Object.keys(defaultSensorValues)
+          .filter((field) => isValidSensorValue(stored[field]))
+          .map((field) => [field, Number(stored[field])])
+      );
+    } catch (error) {
+      console.warn("Không thể đọc dữ liệu cảm biến đã lưu trên trình duyệt:", error);
+      return {};
+    }
+  }
+
+  function getLatestSensorValue(logs, field) {
+    for (let index = logs.length - 1; index >= 0; index -= 1) {
+      const value = logs[index][field];
+      if (isValidSensorValue(value)) return Number(value);
+    }
+    return undefined;
+  }
+
+  function rememberSensorValues(logs) {
+    let hasChanges = false;
+    Object.keys(defaultSensorValues).forEach((field) => {
+      const value = getLatestSensorValue(logs, field);
+      if (value !== undefined && value !== lastKnownSensorValues[field]) {
+        lastKnownSensorValues[field] = value;
+        hasChanges = true;
+      }
+    });
+
+    if (hasChanges) {
+      try {
+        window.localStorage.setItem(sensorCacheKey, JSON.stringify(lastKnownSensorValues));
+      } catch (error) {
+        console.warn("Không thể lưu dữ liệu cảm biến trên trình duyệt:", error);
+      }
+    }
+  }
 
   // ============================================================
   // 2. ĐỒNG HỒ NGÀY & GIỜ REALTIME
@@ -218,17 +280,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const temps = valuesFor("temperature");
     const humis = valuesFor("humidity");
     const soils = valuesFor("soil_moisture_pct");
-    const latest = logs[logs.length - 1] || {};
-    const latestSoil = [...logs].reverse().find((entry) =>
-      entry.soil_moisture_pct !== null && entry.soil_moisture_pct !== undefined &&
-      Number.isFinite(Number(entry.soil_moisture_pct))
-    );
 
-    tempEl.textContent = latest.temperature !== null && latest.temperature !== undefined && Number.isFinite(Number(latest.temperature))
-      ? Number(latest.temperature).toFixed(1) : "--";
-    humiEl.textContent = latest.humidity !== null && latest.humidity !== undefined && Number.isFinite(Number(latest.humidity))
-      ? Number(latest.humidity).toFixed(1) : "--";
-    soilEl.textContent = latestSoil ? Number(latestSoil.soil_moisture_pct).toFixed(0) : "--";
+    tempEl.textContent = (getLatestSensorValue(logs, "temperature") ?? lastKnownSensorValues.temperature).toFixed(1);
+    humiEl.textContent = (getLatestSensorValue(logs, "humidity") ?? lastKnownSensorValues.humidity).toFixed(1);
+    soilEl.textContent = (getLatestSensorValue(logs, "soil_moisture_pct") ?? lastKnownSensorValues.soil_moisture_pct).toFixed(0);
     const average = (values) => values.length
       ? (values.reduce((total, value) => total + value, 0) / values.length).toFixed(1)
       : "--";
@@ -605,6 +660,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         logs.sort((a, b) => Number(a.created_at || 0) - Number(b.created_at || 0));
         state.logs = logs;
+        rememberSensorValues(logs);
         renderAnalyticsUI();
         setConnectionStatus(true, "Đã kết nối Firebase");
       }, (error) => {
@@ -617,6 +673,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  renderAnalyticsUI();
   initCloudSync();
   if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
